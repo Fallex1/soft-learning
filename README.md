@@ -21,14 +21,12 @@ npm run dev
 
 1. Push project ini ke repo GitHub.
 2. Import repo di [vercel.com/new](https://vercel.com/new).
-3. Di Project Settings → Environment Variables, tambahkan `GEMINI_API_KEY`.
-4. (Opsional, disarankan) Tambahkan juga `OPENROUTER_API_KEY` sebagai cadangan — dipakai otomatis kalau Gemini gagal atau kena rate limit.
-5. Deploy.
+3. Di Project Settings → Environment Variables, tambahkan `OPENROUTER_API_KEY`.
+4. Deploy.
 
-- API key Gemini gratis: [Google AI Studio](https://aistudio.google.com/apikey)
-- API key OpenRouter gratis: [openrouter.ai/keys](https://openrouter.ai/keys)
+API key gratis: [openrouter.ai/keys](https://openrouter.ai/keys).
 
-`api/generate.ts` mencoba Gemini dulu; kalau gagal (network error, rate limit, dsb) dan `OPENROUTER_API_KEY` tersedia, otomatis lanjut coba OpenRouter tanpa perlu tindakan apa pun dari kamu.
+`api/generate.ts` mengirim daftar beberapa model gratis sekaligus ke OpenRouter (`models: [...]`). OpenRouter otomatis coba model pertama, dan kalau kena rate limit atau down, otomatis lanjut ke model berikutnya dalam daftar — semua pakai satu API key yang sama, tanpa perlu kode tambahan.
 
 ## Checklist sebelum launch
 

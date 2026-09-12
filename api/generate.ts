@@ -1,11 +1,11 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
-const GEMINI_MODEL = "gemini-2.5-flash-lite";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 // Any free model on https://openrouter.ai/models?max_price=0 works here.
 // Override via OPENROUTER_MODEL env var without touching code.
-const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free";
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "inclusionai/ling-3.0-flash-vl:free,thinkingmachines/inkling:free,google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3-super-120b-a12b:free,nvidia/nemotron-3-ultra-550b-a55b:free,thinkingmachines/inkling:free,thinkingmachines/inkling-small:free,";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 const RESPONSE_SCHEMA = {
