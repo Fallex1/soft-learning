@@ -53,7 +53,7 @@ export function FolderDetail({ folder, materials, onGenerated }: FolderDetailPro
 
   return (
     <div>
-      <div className="border-b border-line px-8 pt-6 flex items-center justify-between">
+      <div className="border-b border-line px-4 md:px-8 pt-6 pb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:pb-0">
         <div>
           <h2 className="text-2xl font-serif font-semibold">{folder.name}</h2>
           <p className="text-sm text-ink-soft mt-1">
@@ -62,18 +62,18 @@ export function FolderDetail({ folder, materials, onGenerated }: FolderDetailPro
         </div>
         <button
           onClick={() => setUploading(true)}
-          className="px-4 py-2 text-sm border border-teal text-teal rounded hover:bg-teal hover:text-white transition-colors"
+          className="self-start px-4 py-2 text-sm border border-teal text-teal rounded hover:bg-teal hover:text-white transition-colors"
         >
           + Upload PDF
         </button>
       </div>
 
-      <nav className="px-8 flex gap-1 border-b border-line">
+      <nav className="px-4 md:px-8 flex gap-1 border-b border-line overflow-x-auto whitespace-nowrap">
         {(Object.keys(TAB_LABELS) as Tab[]).map((key) => (
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`px-3 py-2.5 text-sm border-b-2 -mb-px transition-colors ${
+            className={`px-3 py-2.5 text-sm border-b-2 -mb-px transition-colors shrink-0 ${
               tab === key
                 ? "border-teal text-ink font-medium"
                 : "border-transparent text-ink-soft hover:text-ink"
@@ -89,14 +89,14 @@ export function FolderDetail({ folder, materials, onGenerated }: FolderDetailPro
           Folder ini masih kosong. Klik "+ Upload PDF" untuk mulai.
         </div>
       ) : tab === "sources" ? (
-        <ul className="px-8 py-6 flex flex-col gap-2">
+        <ul className="px-4 md:px-8 py-6 flex flex-col gap-2">
           {materials.map((m) => (
             <li
               key={m.id}
-              className="border border-line rounded px-4 py-3 text-sm flex justify-between"
+              className="border border-line rounded px-4 py-3 text-sm flex flex-col sm:flex-row sm:justify-between gap-1"
             >
               <span>{m.title}</span>
-              <span className="text-ink-soft">{m.sourceFileName}</span>
+              <span className="text-ink-soft break-all">{m.sourceFileName}</span>
             </li>
           ))}
         </ul>

@@ -1,69 +1,84 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { shuffle, chunk } from "@/lib/shuffle";
 import type { QuizQuestion } from "@/types/material";
 
+const BATCH_SIZE = 10;
+
 export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] }) {
-  const [index, setIndex] = useState(0);
+  const [round, setRound] = useState(0);
+  const [batchIndex, setBatchIndex] = useState(0);
+  const [qIndex, setQIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
-  const [finished, setFinished] = useState(false);
+  const [batchScore, setBatchScore] = useState(0);
+  const [batchDone, setBatchDone] = useState(false);
+
+  const batches = useMemo(() => chunk(shuffle(quiz), BATCH_SIZE), [quiz, round]);
 
   if (quiz.length === 0) {
-    return (
-      <div className="max-w-xl mx-auto py-16 px-6 text-center text-ink-soft">
-        Belum ada kuis di folder ini.
-      </div>
-    );
+    return <p className="text-sm text-ink-soft">Belum ada kuis di folder ini.</p>;
   }
 
-  const q = quiz[index];
+  const batch = batches[batchIndex];
+  const isLastBatch = batchIndex === batches.length - 1;
 
   function choose(optionIndex: number) {
     if (selected !== null) return;
     setSelected(optionIndex);
-    if (optionIndex === q.correctIndex) setScore((s) => s + 1);
+    if (optionIndex === batch[qIndex].correctIndex) setBatchScore((s) => s + 1);
   }
 
   function next() {
-    if (index === quiz.length - 1) {
-      setFinished(true);
+    if (qIndex === batch.length - 1) {
+      setBatchDone(true);
       return;
     }
-    setIndex((i) => i + 1);
+    setQIndex((i) => i + 1);
     setSelected(null);
   }
 
-  function restart() {
-    setIndex(0);
+  function nextBatch() {
+    setQIndex(0);
     setSelected(null);
-    setScore(0);
-    setFinished(false);
+    setBatchScore(0);
+    setBatchDone(false);
+    if (isLastBatch) {
+      setRound((r) => r + 1);
+      setBatchIndex(0);
+    } else {
+      setBatchIndex((b) => b + 1);
+    }
   }
 
-  if (finished) {
+  if (batchDone) {
     return (
-      <div className="max-w-xl mx-auto py-16 px-6 text-center">
-        <h2 className="text-2xl font-serif font-semibold mb-2">Selesai</h2>
+      <div className="max-w-xl mx-auto text-center py-16 px-4">
+        <h2 className="text-2xl font-serif font-semibold mb-2">Set {batchIndex + 1} selesai</h2>
         <p className="text-ink-soft mb-8">
-          Skor kamu: {score} dari {quiz.length}
+          Skor: {batchScore} dari {batch.length}
         </p>
         <button
-          onClick={restart}
+          onClick={nextBatch}
           className="px-4 py-2 text-sm border border-line rounded hover:border-teal transition-colors"
         >
-          Ulangi kuis
+          {isLastBatch ? "Mulai ulang (acak)" : "Lanjut ke 10 soal berikutnya"}
         </button>
       </div>
     );
   }
 
+  const q = batch[qIndex];
+
   return (
-    <div className="max-w-xl mx-auto py-12 px-6">
-      <div className="flex items-baseline justify-between mb-6">
-        <h2 className="text-2xl font-serif font-semibold">Kuis · {title}</h2>
+    <div className="max-w-xl mx-auto py-8 px-4 md:px-8">
+      <div className="flex items-baseline justify-between mb-1">
+        <h2 className="text-2xl font-serif font-semibold">{title}</h2>
         <span className="text-sm text-ink-soft">
-          {index + 1} / {quiz.length}
+          {qIndex + 1} / {batch.length}
         </span>
       </div>
+      <p className="text-xs text-ink-soft mb-6">
+        Set {batchIndex + 1} dari {batches.length}
+      </p>
 
       <p className="text-lg mb-5 leading-relaxed">{q.question}</p>
 
@@ -102,7 +117,7 @@ export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] 
           disabled={selected === null}
           className="px-4 py-2 text-sm border border-line rounded disabled:opacity-40 hover:border-teal transition-colors"
         >
-          {index === quiz.length - 1 ? "Lihat skor" : "Lanjut"}
+          {qIndex === batch.length - 1 ? "Lihat skor set ini" : "Lanjut"}
         </button>
       </div>
     </div>
