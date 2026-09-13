@@ -12,12 +12,14 @@ export class GenerateError extends Error {}
 export async function generateMaterial(
   text: string,
   sourceFileName: string,
-  folderId: string
+  folderId: string,
+  signal?: AbortSignal
 ): Promise<MaterialSet> {
   const res = await fetch("/api/generate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
+    signal,
   });
 
   if (!res.ok) {

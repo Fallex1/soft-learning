@@ -47,6 +47,7 @@ export function FolderDetail({ folder, materials, onGenerated }: FolderDetailPro
           setUploading(false);
           setTab("summary");
         }}
+        onCancel={() => setUploading(false)}
       />
     );
   }
