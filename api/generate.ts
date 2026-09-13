@@ -8,9 +8,9 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 // Override with a comma-separated list via OPENROUTER_MODELS.
 // Full list of free models: https://openrouter.ai/models?max_price=0
 const DEFAULT_MODELS = [
-  "inclusionai/ling-3.0-flash-vl:free",
-  "thinkingmachines/inkling:free",
-  "google/gemma-4-26b-a4b-it:free"
+  "meta-llama/llama-3.3-70b-instruct:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "google/gemma-4-31b-it:free"
 ];
 
 function getModels(): string[] {
