@@ -9,8 +9,8 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 // Full list of free models: https://openrouter.ai/models?max_price=0
 const DEFAULT_MODELS = [
   "meta-llama/llama-3.3-70b-instruct:free",
-  "google/gemma-4-26b-a4b-it:free",
-  "google/gemma-4-31b-it:free"
+  "google/gemini-2.0-flash-exp:free",
+  "qwen/qwen-2.5-72b-instruct:free"
 ];
 
 function getModels(): string[] {
