@@ -7,7 +7,7 @@ Dibuat untuk pemakaian pribadi. React + TypeScript + Vite + Tailwind, di-hosting
 
 ```bash
 npm install
-cp .env.local.example .env.local   # isi GEMINI_API_KEY
+cp .env.local.example .env.local   # isi GEMINI_API_KEY_1 (dan opsional GEMINI_API_KEY_2, OPENROUTER_API_KEY)
 npx vercel dev                     # menjalankan frontend + serverless function bersamaan
 ```
 
@@ -21,12 +21,14 @@ npm run dev
 
 1. Push project ini ke repo GitHub.
 2. Import repo di [vercel.com/new](https://vercel.com/new).
-3. Di Project Settings → Environment Variables, tambahkan `OPENROUTER_API_KEY`.
-4. Deploy.
+3. Di Project Settings → Environments, tambahkan `GEMINI_API_KEY_1`. Kalau punya akun Google kedua, tambahkan juga `GEMINI_API_KEY_2` — dua-duanya dicoba bergantian sebelum menyerah.
+4. (Opsional, disarankan) Tambahkan `OPENROUTER_API_KEY` sebagai cadangan terakhir kalau kedua key Gemini gagal/limit.
+5. Deploy.
 
-API key gratis: [openrouter.ai/keys](https://openrouter.ai/keys).
+- API key Gemini gratis: [aistudio.google.com/apikey](https://aistudio.google.com/apikey) (bisa dibuat dari 2 akun Google berbeda)
+- API key OpenRouter gratis: [openrouter.ai/keys](https://openrouter.ai/keys)
 
-`api/generate.ts` mengirim daftar beberapa model gratis sekaligus ke OpenRouter (`models: [...]`). OpenRouter otomatis coba model pertama, dan kalau kena rate limit atau down, otomatis lanjut ke model berikutnya dalam daftar — semua pakai satu API key yang sama, tanpa perlu kode tambahan.
+Urutan yang dicoba `api/generate.ts`: **Gemini key 1 → Gemini key 2 → OpenRouter** (yang sendiri mencoba sampai 3 model gratis sekaligus). Begitu salah satu berhasil, langsung dipakai — tidak perlu tindakan apa pun dari kamu kalau salah satu kena limit.
 
 ## Checklist sebelum launch
 

@@ -1,5 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 // OpenRouter tries these in order within a single request and
@@ -13,7 +16,7 @@ const DEFAULT_MODELS = [
   "qwen/qwen-2.5-72b-instruct:free",
 ];
 
-function getModels(): string[] {
+function getOpenRouterModels(): string[] {
   const fromEnv = process.env.OPENROUTER_MODELS;
   const models = fromEnv
     ? fromEnv.split(",").map((m) => m.trim()).filter(Boolean)
@@ -22,6 +25,37 @@ function getModels(): string[] {
   // OpenRouter rejects a "models" fallback array with more than 3 items.
   return models.slice(0, 3);
 }
+
+const GEMINI_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    title: { type: "STRING" },
+    summary: { type: "STRING" },
+    notes: { type: "STRING" },
+    flashcards: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { front: { type: "STRING" }, back: { type: "STRING" } },
+        required: ["front", "back"],
+      },
+    },
+    quiz: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          question: { type: "STRING" },
+          options: { type: "ARRAY", items: { type: "STRING" } },
+          correctIndex: { type: "INTEGER" },
+          explanation: { type: "STRING" },
+        },
+        required: ["question", "options", "correctIndex", "explanation"],
+      },
+    },
+  },
+  required: ["title", "summary", "notes", "flashcards", "quiz"],
+};
 
 const PROMPT_INSTRUCTIONS = `Kamu adalah asisten belajar. Berdasarkan teks materi di bawah, buatkan:
 - title: judul singkat topik materi ini
@@ -43,6 +77,41 @@ class ProviderError extends Error {
   }
 }
 
+function stripCodeFence(raw: string): string {
+  return raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+}
+
+async function callGemini(text: string, apiKey: string) {
+  const res = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: `${PROMPT_INSTRUCTIONS}\n\n--- TEKS MATERI ---\n${text}` }],
+        },
+      ],
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: GEMINI_RESPONSE_SCHEMA,
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new ProviderError(`Gemini API error ${res.status}: ${body.slice(0, 300)}`, res.status);
+  }
+
+  const data = await res.json();
+  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (typeof raw !== "string") {
+    throw new ProviderError("Respons Gemini tidak berisi teks yang diharapkan.");
+  }
+  return JSON.parse(stripCodeFence(raw));
+}
+
 async function callOpenRouter(text: string, apiKey: string, useJsonMode: boolean) {
   const res = await fetch(OPENROUTER_URL, {
     method: "POST",
@@ -53,7 +122,7 @@ async function callOpenRouter(text: string, apiKey: string, useJsonMode: boolean
     body: JSON.stringify({
       // Passing an array lets OpenRouter fall back to the next model
       // automatically if the first one is rate-limited or down.
-      models: getModels(),
+      models: getOpenRouterModels(),
       ...(useJsonMode ? { response_format: { type: "json_object" } } : {}),
       messages: [
         {
@@ -74,17 +143,12 @@ async function callOpenRouter(text: string, apiKey: string, useJsonMode: boolean
   if (typeof raw !== "string") {
     throw new ProviderError("Respons OpenRouter tidak berisi teks yang diharapkan.");
   }
-
-  // Some models occasionally wrap JSON in a markdown code fence even
-  // when asked not to — strip it before parsing.
-  const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
-  return JSON.parse(cleaned);
+  return JSON.parse(stripCodeFence(raw));
 }
 
-/** Retries once for garden-variety flakiness, and falls back to
- * unstructured JSON mode if a model rejects response_format outright
- * (some free models on OpenRouter don't support structured outputs). */
-async function callOpenRouterWithRetry(text: string, apiKey: string) {
+/** Falls back to unstructured JSON mode if a model rejects response_format
+ * outright (some free models on OpenRouter don't support structured outputs). */
+async function callOpenRouterWithFallback(text: string, apiKey: string) {
   try {
     return await callOpenRouter(text, apiKey, true);
   } catch (err) {
@@ -92,8 +156,24 @@ async function callOpenRouterWithRetry(text: string, apiKey: string) {
     if (message.includes("structured-outputs") || message.includes("does not support feature")) {
       return await callOpenRouter(text, apiKey, false);
     }
-    return await callOpenRouter(text, apiKey, true);
+    throw err;
   }
+}
+
+/** Collects every GEMINI_API_KEY_N (1 through 10) that's actually set,
+ * in order — so adding a 3rd, 4th, etc. account never needs a code
+ * change, just another environment variable. Also accepts a bare
+ * GEMINI_API_KEY for backward compatibility with older setups. */
+function getGeminiKeys(): string[] {
+  const keys: string[] = [];
+  const legacy = process.env.GEMINI_API_KEY;
+  if (legacy) keys.push(legacy);
+
+  for (let i = 1; i <= 10; i++) {
+    const key = process.env[`GEMINI_API_KEY_${i}`];
+    if (key) keys.push(key);
+  }
+  return keys;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -102,9 +182,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
-    res.status(500).json({ error: "OPENROUTER_API_KEY belum diset di server." });
+  const geminiKeys = getGeminiKeys();
+  const openRouterKey = process.env.OPENROUTER_API_KEY;
+
+  if (geminiKeys.length === 0 && !openRouterKey) {
+    res.status(500).json({
+      error:
+        "Belum ada API key AI yang diset di server (GEMINI_API_KEY_1, GEMINI_API_KEY_2, dst, atau OPENROUTER_API_KEY).",
+    });
     return;
   }
 
@@ -114,21 +199,40 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  try {
-    const result = await callOpenRouterWithRetry(text, apiKey);
-    console.log(
-      "[generate] AI response summary:",
-      JSON.stringify({
-        hasTitle: typeof result?.title === "string",
-        hasSummary: typeof result?.summary === "string",
-        hasNotes: typeof result?.notes === "string",
-        flashcardsCount: Array.isArray(result?.flashcards) ? result.flashcards.length : "not an array",
-        quizCount: Array.isArray(result?.quiz) ? result.quiz.length : "not an array",
-      })
-    );
-    res.status(200).json(result);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Gagal generate materi.";
-    res.status(502).json({ error: message });
+  // Try each Gemini key in order, then OpenRouter (which itself tries
+  // up to 3 models) as the final fallback. First one to succeed wins.
+  const attempts: Array<{ label: string; run: () => Promise<unknown> }> = geminiKeys.map(
+    (key, i) => ({ label: `gemini-${i + 1}`, run: () => callGemini(text, key) })
+  );
+  if (openRouterKey)
+    attempts.push({ label: "openrouter", run: () => callOpenRouterWithFallback(text, openRouterKey) });
+
+  const errors: string[] = [];
+
+  for (const attempt of attempts) {
+    try {
+      const result = await attempt.run();
+      console.log(
+        `[generate] success via ${attempt.label}:`,
+        JSON.stringify({
+          hasTitle: typeof (result as any)?.title === "string",
+          hasSummary: typeof (result as any)?.summary === "string",
+          hasNotes: typeof (result as any)?.notes === "string",
+          flashcardsCount: Array.isArray((result as any)?.flashcards)
+            ? (result as any).flashcards.length
+            : "not an array",
+          quizCount: Array.isArray((result as any)?.quiz) ? (result as any).quiz.length : "not an array",
+        })
+      );
+      res.setHeader("X-AI-Provider", attempt.label);
+      res.status(200).json(result);
+      return;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : `${attempt.label} gagal.`;
+      console.log(`[generate] ${attempt.label} failed:`, message);
+      errors.push(`${attempt.label}: ${message}`);
+    }
   }
+
+  res.status(502).json({ error: `Semua provider AI gagal. ${errors.join(" | ")}` });
 }
