@@ -19,11 +19,12 @@ export function loadFolders(): Folder[] {
   return readJson<Folder>(FOLDERS_KEY);
 }
 
-export function createFolder(name: string): Folder {
+export function createFolder(name: string, parentId?: string): Folder {
   const folder: Folder = {
     id: crypto.randomUUID(),
     name,
     createdAt: new Date().toISOString(),
+    ...(parentId ? { parentId } : {}),
   };
   localStorage.setItem(FOLDERS_KEY, JSON.stringify([folder, ...loadFolders()]));
   return folder;

@@ -29,6 +29,12 @@ export default function App() {
     setMobileNavOpen(false);
   }
 
+  function handleCreateSubfolder(name: string, parentId: string) {
+    const folder = createFolder(name, parentId);
+    setFolders((prev) => [folder, ...prev]);
+    setActiveFolderId(folder.id);
+  }
+
   function handleSelectFolder(id: string) {
     setActiveFolderId(id);
     setMobileNavOpen(false);
@@ -70,8 +76,11 @@ export default function App() {
           {activeFolder ? (
             <FolderDetail
               folder={activeFolder}
+              allFolders={folders}
               materials={materials.filter((m) => m.folderId === activeFolder.id)}
               onGenerated={handleGenerated}
+              onSelectFolder={handleSelectFolder}
+              onCreateSubfolder={handleCreateSubfolder}
             />
           ) : (
             <div className="max-w-xl mx-auto py-16 px-6 text-center text-ink-soft">

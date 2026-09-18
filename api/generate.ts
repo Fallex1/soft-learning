@@ -8,18 +8,19 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 // Override with a comma-separated list via OPENROUTER_MODELS.
 // Full list of free models: https://openrouter.ai/models?max_price=0
 const DEFAULT_MODELS = [
-  "google/gemma-4-31b-it:free",
-  "google/gemma-4-26b-a4b-it:free",
-  "nex-agi/nex-n2.5-mini:free"
+  "meta-llama/llama-3.3-70b-instruct:free",
+  "google/gemini-2.0-flash-exp:free",
+  "qwen/qwen-2.5-72b-instruct:free",
 ];
 
 function getModels(): string[] {
   const fromEnv = process.env.OPENROUTER_MODELS;
-  if (!fromEnv) return DEFAULT_MODELS;
-  return fromEnv
-    .split(",")
-    .map((m) => m.trim())
-    .filter(Boolean);
+  const models = fromEnv
+    ? fromEnv.split(",").map((m) => m.trim()).filter(Boolean)
+    : DEFAULT_MODELS;
+
+  // OpenRouter rejects a "models" fallback array with more than 3 items.
+  return models.slice(0, 3);
 }
 
 const PROMPT_INSTRUCTIONS = `Kamu adalah asisten belajar. Berdasarkan teks materi di bawah, buatkan:
@@ -42,7 +43,7 @@ class ProviderError extends Error {
   }
 }
 
-async function callOpenRouter(text: string, apiKey: string) {
+async function callOpenRouter(text: string, apiKey: string, useJsonMode: boolean) {
   const res = await fetch(OPENROUTER_URL, {
     method: "POST",
     headers: {
@@ -53,7 +54,7 @@ async function callOpenRouter(text: string, apiKey: string) {
       // Passing an array lets OpenRouter fall back to the next model
       // automatically if the first one is rate-limited or down.
       models: getModels(),
-      response_format: { type: "json_object" },
+      ...(useJsonMode ? { response_format: { type: "json_object" } } : {}),
       messages: [
         {
           role: "user",
@@ -73,16 +74,25 @@ async function callOpenRouter(text: string, apiKey: string) {
   if (typeof raw !== "string") {
     throw new ProviderError("Respons OpenRouter tidak berisi teks yang diharapkan.");
   }
-  return JSON.parse(raw);
+
+  // Some models occasionally wrap JSON in a markdown code fence even
+  // when asked not to — strip it before parsing.
+  const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  return JSON.parse(cleaned);
 }
 
-/** Retries once — the model occasionally returns slightly malformed
- * JSON on the first try. */
+/** Retries once for garden-variety flakiness, and falls back to
+ * unstructured JSON mode if a model rejects response_format outright
+ * (some free models on OpenRouter don't support structured outputs). */
 async function callOpenRouterWithRetry(text: string, apiKey: string) {
   try {
-    return await callOpenRouter(text, apiKey);
-  } catch {
-    return await callOpenRouter(text, apiKey);
+    return await callOpenRouter(text, apiKey, true);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    if (message.includes("structured-outputs") || message.includes("does not support feature")) {
+      return await callOpenRouter(text, apiKey, false);
+    }
+    return await callOpenRouter(text, apiKey, true);
   }
 }
 
@@ -106,6 +116,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const result = await callOpenRouterWithRetry(text, apiKey);
+    console.log(
+      "[generate] AI response summary:",
+      JSON.stringify({
+        hasTitle: typeof result?.title === "string",
+        hasSummary: typeof result?.summary === "string",
+        hasNotes: typeof result?.notes === "string",
+        flashcardsCount: Array.isArray(result?.flashcards) ? result.flashcards.length : "not an array",
+        quizCount: Array.isArray(result?.quiz) ? result.quiz.length : "not an array",
+      })
+    );
     res.status(200).json(result);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Gagal generate materi.";

@@ -16,6 +16,9 @@ export interface Folder {
   id: string;
   name: string;
   createdAt: string;
+  /** If set, this is a subfolder living inside the folder with this id.
+   * Undefined/omitted means it's a top-level folder. */
+  parentId?: string;
 }
 
 /** One processed PDF, always attached to a folder. A folder's combined
