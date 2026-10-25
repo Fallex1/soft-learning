@@ -80,25 +80,33 @@ export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] 
         Set {batchIndex + 1} dari {batches.length}
       </p>
 
-      <p className="text-lg mb-5 leading-relaxed text-ink">{q.question}</p>
+      <div className="glass-panel-sm rounded-lg p-5 mb-6">
+        <p className="text-lg leading-relaxed text-ink">{q.question}</p>
+      </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2.5">
         {q.options.map((option, i) => {
           const isCorrect = i === q.correctIndex;
           const isSelected = i === selected;
           const showResult = selected !== null;
 
-          let stateClasses = "glass-btn hover:border-teal";
-          if (showResult && isCorrect) stateClasses = "glass-btn border-teal bg-teal/5";
-          else if (showResult && isSelected && !isCorrect)
-            stateClasses = "glass-btn border-coral bg-coral/5";
+          const base =
+            "text-left px-5 py-3.5 rounded-lg text-sm font-medium text-ink transition-all duration-200";
+          let classes = `${base} glass-btn border border-white/10 hover:bg-white/5`;
+
+          if (showResult) {
+            if (isCorrect) classes = `${base} border border-teal bg-teal/10 text-teal`;
+            else if (isSelected && !isCorrect)
+              classes = `${base} border border-coral bg-coral/10 text-coral`;
+            else classes = `${base} opacity-60 hover:none cursor-default`;
+          }
 
           return (
             <button
               key={i}
               onClick={() => choose(i)}
               disabled={showResult}
-              className={`text-left px-4 py-3 rounded text-sm text-ink transition-colors ${stateClasses}`}
+              className={classes}
             >
               {option}
             </button>
@@ -107,16 +115,19 @@ export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] 
       </div>
 
       {selected !== null && (
-        <div className="mt-5 text-sm text-ink-soft glass-panel-sm rounded px-4 py-3">
-          {q.explanation}
+        <div className="mt-6 glass-panel-sm rounded-lg border border-teal/30 p-4">
+          <p className="text-xs font-semibold text-teal uppercase tracking-wider mb-1.5">
+            Alasan jawaban benar:
+          </p>
+          <p className="text-sm text-ink leading-relaxed">{q.explanation}</p>
         </div>
       )}
 
-      <div className="mt-8 flex justify-end">
+      <div className="mt-10 flex justify-end">
         <button
           onClick={next}
           disabled={selected === null}
-          className="px-4 py-2 text-sm text-ink glass-btn rounded disabled:opacity-40 hover:border-teal transition-colors"
+          className="px-4 py-2 text-sm text-ink glass-btn rounded hover:bg-white/5 transition-colors disabled:opacity-40 cursor-default"
         >
           {qIndex === batch.length - 1 ? "Lihat skor set ini" : "Lanjut"}
         </button>
