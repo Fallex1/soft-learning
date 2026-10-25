@@ -5,27 +5,44 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: "#F2F4F3",
-        panel: "#FFFFFF",
-        ink: "#1B2A41",
-        "ink-soft": "#4B5A6E",
+        ink: "#E2E8F0",
+        "ink-soft": "#94A3B8",
         teal: {
-          DEFAULT: "#3D6B63",
-          dark: "#2C4E48",
+          DEFAULT: "#2DD4BF",
+          dark: "#14B8A6",
         },
-        amber: "#C9973E",
-        coral: "#B8493D",
-        line: "#D8DCDA",
+        amber: "#FBBF24",
+        coral: "#FB7185",
+        line: "rgba(255,255,255,0.12)",
+        glass: {
+          DEFAULT: "rgba(255,255,255,0.06)",
+          hover: "rgba(255,255,255,0.10)",
+          active: "rgba(255,255,255,0.14)",
+          border: "rgba(255,255,255,0.15)",
+        },
       },
       fontFamily: {
-        serif: ["'Source Serif 4'", "Georgia", "serif"],
-        sans: ["'IBM Plex Sans'", "system-ui", "sans-serif"],
+        sans: ["'Inter'", "system-ui", "sans-serif"],
       },
       borderRadius: {
-        sm: "3px",
-        DEFAULT: "4px",
-        md: "6px",
-        lg: "8px",
+        sm: "8px",
+        DEFAULT: "12px",
+        md: "16px",
+        lg: "20px",
+        xl: "24px",
+      },
+      boxShadow: {
+        glass: "0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08)",
+        "glass-sm": "0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.06)",
+      },
+      animation: {
+        "gradient-x": "gradient-x 15s ease infinite",
+      },
+      keyframes: {
+        "gradient-x": {
+          "0%, 100%": { "background-position": "0% 50%" },
+          "50%": { "background-position": "100% 50%" },
+        },
       },
     },
   },

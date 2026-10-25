@@ -117,7 +117,7 @@ export function UploadView({ folderId, folderName, onGenerated, onCancel }: Uplo
   return (
     <div className="max-w-xl mx-auto py-10 md:py-16 px-4 md:px-6">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-2xl font-serif font-semibold">Upload PDF ke {folderName}</h2>
+        <h2 className="text-2xl font-sans font-semibold">Upload PDF ke {folderName}</h2>
         {!isBusy && (
           <button
             onClick={onCancel}
@@ -143,7 +143,7 @@ export function UploadView({ folderId, folderName, onGenerated, onCancel }: Uplo
           atau (lebih akurat) file <span className="font-mono">.txt</span> dengan satu kata
           per baris berformat <span className="font-mono">kata | arti</span>, misal:
           <br />
-          <span className="font-mono text-xs block mt-1 bg-paper px-2 py-1 rounded whitespace-pre-line">
+          <span className="font-mono text-xs block mt-1 glass-panel-sm px-2 py-1 rounded whitespace-pre-line">
             der Vater | Ayah{"\n"}Hallo | Halo
           </span>
           Semua baris langsung jadi flashcard tanpa AI, jadi tidak ada batas jumlah.
@@ -151,7 +151,7 @@ export function UploadView({ folderId, folderName, onGenerated, onCancel }: Uplo
       </label>
 
       <div
-        className="border border-dashed border-line rounded-md px-6 py-10 text-center cursor-pointer hover:border-teal transition-colors"
+        className="glass-panel-sm rounded-md px-6 py-10 text-center cursor-pointer hover:border-teal transition-colors"
         onClick={() => !isBusy && inputRef.current?.click()}
       >
         <input
@@ -181,6 +181,7 @@ export function UploadView({ folderId, folderName, onGenerated, onCancel }: Uplo
         {status === "error" && (
           <p className="text-sm text-ink-soft">Klik untuk coba upload lagi</p>
         )}
+
       </div>
 
       {isBusy && (
@@ -190,7 +191,7 @@ export function UploadView({ folderId, folderName, onGenerated, onCancel }: Uplo
           </div>
           <button
             onClick={cancelProcessing}
-            className="mt-4 w-full px-4 py-2 text-sm border border-line rounded text-ink-soft hover:border-coral hover:text-coral transition-colors"
+            className="mt-4 w-full px-4 py-2 text-sm font-medium text-white glass-btn rounded hover:bg-coral/80 hover:border-coral shadow-[0_0_12px_rgba(251,113,133,0.35)] transition-all"
           >
             Batalkan
           </button>
@@ -198,7 +199,7 @@ export function UploadView({ folderId, folderName, onGenerated, onCancel }: Uplo
       )}
 
       {error && (
-        <p className="mt-4 text-sm text-coral border border-coral/30 bg-coral/5 rounded px-3 py-2">
+        <p className="mt-4 text-sm text-coral glass-panel-sm border border-coral/30 bg-coral/5 rounded px-3 py-2">
           {error}
         </p>
       )}

@@ -48,7 +48,7 @@ export default function App() {
   const activeFolder = folders.find((f) => f.id === activeFolderId) ?? null;
 
   return (
-    <div className="flex min-h-screen bg-paper">
+    <div className="flex min-h-screen bg-gradient-animated">
       <Sidebar
         folders={folders}
         activeFolderId={activeFolderId}
@@ -59,11 +59,11 @@ export default function App() {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="md:hidden flex items-center gap-3 border-b border-line bg-panel px-4 py-3 sticky top-0 z-20">
+        <header className="md:hidden flex items-center gap-3 glass-panel px-4 py-3 sticky top-0 z-20">
           <button
             onClick={() => setMobileNavOpen(true)}
             aria-label="Buka menu folder"
-            className="text-xl leading-none px-1 border border-line rounded"
+            className="text-xl leading-none px-1 glass-btn rounded"
           >
             ≡
           </button>

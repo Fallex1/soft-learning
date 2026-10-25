@@ -3,14 +3,113 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ink-soft text-ink antialiased selection:bg-teal selection:text-ink;
+  }
+
   h1,
   h2,
   h3 {
-    @apply font-serif text-ink;
+    @apply font-sans text-ink;
   }
 
   :focus-visible {
     outline: 2px solid theme("colors.teal.DEFAULT");
     outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  .glass-panel-sm {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  .glass-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+  }
+
+  .glass-btn:hover {
+    background: rgba(255,255,255,0.10);
+    border-color: #2DD4BF;
+  }
+
+  .glass-btn:active {
+    background: rgba(255,255,255,0.14);
+  }
+
+  .glass-input {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #E2E8F0;
+    transition: all 0.2s ease;
+  }
+
+  .glass-input:focus {
+    border-color: #2DD4BF;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.2);
+  }
+
+  .glass-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .glass-card:hover {
+    transform: translateY(-2px);
+    border-color: theme("colors.teal.DEFAULT");
+  }
+
+  .tab-btn {
+    @apply px-3 py-2 text-sm text-ink-soft transition-colors border-b-2 border-transparent -mb-px;
+  }
+
+  .tab-btn.active {
+    @apply text-ink border-teal;
+  }
+}
+
+@layer utilities {
+  .bg-gradient-animated {
+    background: linear-gradient(
+      135deg,
+      #0f172a 0%,
+      #1e293b 25%,
+      #0f172a 50%,
+      #1e293b 75%,
+      #0f172a 100%
+    );
+    background-size: 200% 200%;
+    animation: gradient-x 15s ease infinite;
+  }
+
+  .text-balance {
+    text-wrap: balance;
   }
 }

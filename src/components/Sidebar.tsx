@@ -52,8 +52,8 @@ function FolderTreeItem({
           onClick={() => onSelect(folder.id)}
           className={`flex-1 text-left px-2 py-2 rounded text-sm truncate transition-colors ${
             activeFolderId === folder.id
-              ? "bg-paper text-ink font-medium"
-              : "text-ink-soft hover:bg-paper"
+              ? "glass-panel text-ink font-medium"
+              : "text-ink-soft hover:bg-white/5"
           }`}
           title={folder.name}
         >
@@ -148,14 +148,14 @@ export function Sidebar({
       )}
 
       <aside
-        className={`w-64 shrink-0 border-r border-line bg-panel h-screen flex flex-col
+        className={`w-64 shrink-0 border-r border-line glass-panel h-screen flex flex-col
           fixed top-0 left-0 z-40 transition-transform duration-200
           md:sticky md:translate-x-0
           ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="px-5 py-6 border-b border-line flex items-start justify-between">
           <div>
-            <h1 className="text-xl font-serif font-semibold">Soft Learning</h1>
+            <h1 className="text-xl font-sans font-semibold">Soft Learning</h1>
             <p className="text-sm text-ink-soft mt-1">Materimu, jadi bahan belajar</p>
           </div>
           <button
@@ -179,18 +179,18 @@ export function Sidebar({
                   if (e.key === "Escape") setCreating(false);
                 }}
                 placeholder="Nama folder, misal Biologi"
-                className="w-full px-3 py-2 text-sm border border-line rounded focus:border-teal outline-none"
+                className="w-full px-3 py-2 text-sm glass-input rounded"
               />
               <div className="flex gap-2">
                 <button
                   onClick={submitNewFolder}
-                  className="flex-1 px-3 py-1.5 text-sm border border-teal text-teal rounded hover:bg-teal hover:text-white transition-colors"
+                  className="flex-1 px-3 py-1.5 text-sm text-teal glass-btn rounded hover:bg-teal hover:text-white transition-colors"
                 >
                   Buat
                 </button>
                 <button
                   onClick={() => setCreating(false)}
-                  className="px-3 py-1.5 text-sm border border-line rounded text-ink-soft"
+                  className="px-3 py-1.5 text-sm text-ink-soft glass-btn rounded"
                 >
                   Batal
                 </button>
@@ -199,7 +199,7 @@ export function Sidebar({
           ) : (
             <button
               onClick={() => setCreating(true)}
-              className="w-full text-left px-3 py-2 rounded text-sm font-medium border border-line hover:border-teal hover:text-teal transition-colors"
+              className="w-full text-left px-3 py-2 rounded text-sm font-medium text-ink glass-btn hover:text-teal transition-colors"
             >
               + Folder baru
             </button>

@@ -91,16 +91,16 @@ export function FlashcardView({ title, flashcards }: { title: string; flashcards
           }}
         >
           <div
-            className="absolute inset-0 border border-line rounded-md bg-panel flex items-center justify-center px-8 text-center hover:border-teal"
+            className="absolute inset-0 glass-card flex items-center justify-center px-8 text-center"
             style={{ backfaceVisibility: "hidden" }}
           >
-            <p className="text-lg leading-relaxed">{card.front}</p>
+            <p className="text-lg leading-relaxed text-ink">{card.front}</p>
           </div>
           <div
-            className="absolute inset-0 border border-teal rounded-md bg-panel flex items-center justify-center px-8 text-center"
+            className="absolute inset-0 glass-card border border-teal flex items-center justify-center px-8 text-center"
             style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
           >
-            <p className="text-lg leading-relaxed">{card.back}</p>
+            <p className="text-lg leading-relaxed text-ink">{card.back}</p>
           </div>
         </button>
       </div>
@@ -113,13 +113,13 @@ export function FlashcardView({ title, flashcards }: { title: string; flashcards
         <button
           onClick={goPrev}
           disabled={cardIndex === 0}
-          className="px-4 py-2 text-sm border border-line rounded disabled:opacity-40 hover:border-teal transition-colors"
+          className="px-4 py-2 text-sm text-ink glass-btn rounded disabled:opacity-40 hover:border-teal transition-colors"
         >
           Sebelumnya
         </button>
         <button
           onClick={goNext}
-          className="px-4 py-2 text-sm border border-line rounded hover:border-teal transition-colors"
+          className="px-4 py-2 text-sm text-teal glass-btn rounded hover:border-teal hover:bg-teal hover:text-white transition-colors"
         >
           {isLastCardInBatch ? "Selesai set ini" : "Selanjutnya"}
         </button>

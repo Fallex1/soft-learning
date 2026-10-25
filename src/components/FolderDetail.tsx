@@ -81,7 +81,7 @@ export function FolderDetail({
         {parent && (
           <button
             onClick={() => onSelectFolder(parent.id)}
-            className="text-xs text-ink-soft hover:text-teal mb-2"
+            className="text-xs text-ink-soft hover:text-teal mb-2 glass-btn px-2 py-1 rounded"
           >
             ← {parent.name}
           </button>
@@ -89,7 +89,7 @@ export function FolderDetail({
 
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-2xl font-serif font-semibold">{folder.name}</h2>
+            <h2 className="text-2xl font-sans font-semibold">{folder.name}</h2>
             <p className="text-sm text-ink-soft mt-1">
               {materials.length} materi di folder ini
               {subfolders.length > 0 ? ` · ${subfolders.length} subfolder` : ""}
@@ -97,7 +97,7 @@ export function FolderDetail({
           </div>
           <button
             onClick={() => setUploading(true)}
-            className="self-start px-4 py-2 text-sm border border-teal text-teal rounded hover:bg-teal hover:text-white transition-colors"
+            className="self-start px-5 py-2.5 text-sm font-medium text-white glass-btn rounded hover:bg-teal/80 hover:border-teal shadow-[0_0_12px_rgba(45,212,191,0.35)] transition-all"
           >
             + Upload PDF
           </button>
@@ -108,7 +108,7 @@ export function FolderDetail({
             <button
               key={sf.id}
               onClick={() => onSelectFolder(sf.id)}
-              className="px-3 py-1.5 text-xs border border-line rounded-full hover:border-teal hover:text-teal transition-colors"
+              className="px-3 py-1.5 text-xs text-ink glass-btn rounded-full hover:border-teal hover:text-teal transition-colors"
             >
               📁 {sf.name}
             </button>
@@ -125,11 +125,11 @@ export function FolderDetail({
                   if (e.key === "Escape") setAddingSubfolder(false);
                 }}
                 placeholder="Nama subfolder"
-                className="px-2 py-1 text-xs border border-line rounded focus:border-teal outline-none"
+                className="px-2 py-1 text-xs glass-input rounded focus:border-teal outline-none"
               />
               <button
                 onClick={submitSubfolder}
-                className="px-2 py-1 text-xs border border-teal text-teal rounded"
+                className="px-2 py-1 text-xs text-teal glass-btn rounded"
               >
                 Buat
               </button>
@@ -145,16 +145,12 @@ export function FolderDetail({
         </div>
       </div>
 
-      <nav className="mt-4 px-4 md:px-8 flex gap-1 border-b border-line overflow-x-auto whitespace-nowrap">
+      <nav className="mt-4 px-4 md:px-8 flex gap-1 border-b border-line overflow-x-auto whitespace-nowrap glass-panel-sm pb-2">
         {(Object.keys(TAB_LABELS) as Tab[]).map((key) => (
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`px-3 py-2.5 text-sm border-b-2 -mb-px transition-colors shrink-0 ${
-              tab === key
-                ? "border-teal text-ink font-medium"
-                : "border-transparent text-ink-soft hover:text-ink"
-            }`}
+            className={`tab-btn shrink-0 ${tab === key ? "active" : ""}`}
           >
             {TAB_LABELS[key]}
           </button>
@@ -171,7 +167,7 @@ export function FolderDetail({
           {materials.map((m) => (
             <li
               key={m.id}
-              className="border border-line rounded px-4 py-3 text-sm flex flex-col sm:flex-row sm:justify-between gap-1"
+              className="glass-card px-4 py-3 text-sm flex flex-col sm:flex-row sm:justify-between gap-1"
             >
               <span>{m.title}</span>
               <span className="text-ink-soft break-all">{m.sourceFileName}</span>

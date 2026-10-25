@@ -52,13 +52,13 @@ export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] 
   if (batchDone) {
     return (
       <div className="max-w-xl mx-auto text-center py-16 px-4">
-        <h2 className="text-2xl font-serif font-semibold mb-2">Set {batchIndex + 1} selesai</h2>
+        <h2 className="text-2xl font-sans font-semibold mb-2">Set {batchIndex + 1} selesai</h2>
         <p className="text-ink-soft mb-8">
           Skor: {batchScore} dari {batch.length}
         </p>
         <button
           onClick={nextBatch}
-          className="px-4 py-2 text-sm border border-line rounded hover:border-teal transition-colors"
+          className="px-4 py-2 text-sm text-teal glass-btn rounded hover:bg-teal hover:text-white transition-colors"
         >
           {isLastBatch ? "Mulai ulang (acak)" : "Lanjut ke 10 soal berikutnya"}
         </button>
@@ -71,7 +71,7 @@ export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] 
   return (
     <div className="max-w-xl mx-auto py-8 px-4 md:px-8">
       <div className="flex items-baseline justify-between mb-1">
-        <h2 className="text-2xl font-serif font-semibold">{title}</h2>
+        <h2 className="text-2xl font-sans font-semibold">{title}</h2>
         <span className="text-sm text-ink-soft">
           {qIndex + 1} / {batch.length}
         </span>
@@ -80,7 +80,7 @@ export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] 
         Set {batchIndex + 1} dari {batches.length}
       </p>
 
-      <p className="text-lg mb-5 leading-relaxed">{q.question}</p>
+      <p className="text-lg mb-5 leading-relaxed text-ink">{q.question}</p>
 
       <div className="flex flex-col gap-2">
         {q.options.map((option, i) => {
@@ -88,16 +88,17 @@ export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] 
           const isSelected = i === selected;
           const showResult = selected !== null;
 
-          let stateClasses = "border-line hover:border-teal";
-          if (showResult && isCorrect) stateClasses = "border-teal bg-teal/5";
-          else if (showResult && isSelected && !isCorrect) stateClasses = "border-coral bg-coral/5";
+          let stateClasses = "glass-btn hover:border-teal";
+          if (showResult && isCorrect) stateClasses = "glass-btn border-teal bg-teal/5";
+          else if (showResult && isSelected && !isCorrect)
+            stateClasses = "glass-btn border-coral bg-coral/5";
 
           return (
             <button
               key={i}
               onClick={() => choose(i)}
               disabled={showResult}
-              className={`text-left px-4 py-3 border rounded text-sm transition-colors ${stateClasses}`}
+              className={`text-left px-4 py-3 rounded text-sm text-ink transition-colors ${stateClasses}`}
             >
               {option}
             </button>
@@ -106,7 +107,7 @@ export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] 
       </div>
 
       {selected !== null && (
-        <div className="mt-5 text-sm text-ink-soft border border-line rounded px-4 py-3">
+        <div className="mt-5 text-sm text-ink-soft glass-panel-sm rounded px-4 py-3">
           {q.explanation}
         </div>
       )}
@@ -115,7 +116,7 @@ export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] 
         <button
           onClick={next}
           disabled={selected === null}
-          className="px-4 py-2 text-sm border border-line rounded disabled:opacity-40 hover:border-teal transition-colors"
+          className="px-4 py-2 text-sm text-ink glass-btn rounded disabled:opacity-40 hover:border-teal transition-colors"
         >
           {qIndex === batch.length - 1 ? "Lihat skor set ini" : "Lanjut"}
         </button>
