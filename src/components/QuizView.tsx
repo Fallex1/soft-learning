@@ -91,14 +91,15 @@ export function QuizView({ title, quiz }: { title: string; quiz: QuizQuestion[] 
           const showResult = selected !== null;
 
           const base =
-            "text-left px-5 py-3.5 rounded-lg text-sm font-medium text-ink transition-all duration-200";
-          let classes = `${base} glass-btn border border-white/10 hover:bg-white/5`;
+            "text-left px-5 py-3 rounded-lg text-sm font-medium text-ink transition-all duration-200";
+          let classes = `${base} glass-btn border border-white/30 bg-white/12 hover:bg-white/20`;
 
           if (showResult) {
-            if (isCorrect) classes = `${base} border border-teal bg-teal/10 text-teal`;
+            if (isCorrect)
+              classes = `${base} border-2 border-teal bg-teal text-white font-semibold`;
             else if (isSelected && !isCorrect)
-              classes = `${base} border border-coral bg-coral/10 text-coral`;
-            else classes = `${base} opacity-60 hover:none cursor-default`;
+              classes = `${base} border-2 border-coral bg-coral text-white font-semibold`;
+            else classes = `${base} opacity-50 hover:none cursor-default`;
           }
 
           return (
