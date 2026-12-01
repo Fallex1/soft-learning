@@ -15,24 +15,41 @@ export default function App() {
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  useEffect(() => {
-    const loadedFolders = loadFolders();
-    setFolders(loadedFolders);
+  const refreshData = () => {
+    setFolders(loadFolders());
     setMaterials(loadMaterials());
-    if (loadedFolders.length > 0) setActiveFolderId(loadedFolders[0].id);
+  };
+
+  useEffect(() => {
+    refreshData();
   }, []);
 
+  useEffect(() => {
+    const currentFolders = loadFolders();
+    if (currentFolders.length > 0 && !activeFolderId) {
+      setActiveFolderId(currentFolders[0].id);
+    }
+  }, [folders]);
+
   function handleCreateFolder(name: string) {
-    const folder = createFolder(name);
-    setFolders((prev) => [folder, ...prev]);
-    setActiveFolderId(folder.id);
-    setMobileNavOpen(false);
+    try {
+      const folder = createFolder(name);
+      setFolders((prev) => [folder, ...prev]);
+      setActiveFolderId(folder.id);
+      setMobileNavOpen(false);
+    } catch (e) {
+      alert("Gagal membuat folder. Penyimpanan mungkin penuh.");
+    }
   }
 
   function handleCreateSubfolder(name: string, parentId: string) {
-    const folder = createFolder(name, parentId);
-    setFolders((prev) => [folder, ...prev]);
-    setActiveFolderId(folder.id);
+    try {
+      const folder = createFolder(name, parentId);
+      setFolders((prev) => [folder, ...prev]);
+      setActiveFolderId(folder.id);
+    } catch (e) {
+      alert("Gagal membuat subfolder. Penyimpanan mungkin penuh.");
+    }
   }
 
   function handleSelectFolder(id: string) {
@@ -41,14 +58,18 @@ export default function App() {
   }
 
   function handleGenerated(material: MaterialSet) {
-    const next = saveMaterial(material);
-    setMaterials(next);
+    try {
+      saveMaterial(material);
+      refreshData();
+    } catch (e) {
+      alert("Gagal menyimpan materi. Penyimpanan penuh. Silakan export data Anda.");
+    }
   }
 
   const activeFolder = folders.find((f) => f.id === activeFolderId) ?? null;
 
   return (
-    <div className="flex min-h-screen bg-gradient-animated">
+    <div className="flex min-h-screen bg-parchment">
       <Sidebar
         folders={folders}
         activeFolderId={activeFolderId}
@@ -59,15 +80,15 @@ export default function App() {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="md:hidden flex items-center gap-3 glass-panel px-4 py-3 sticky top-0 z-20">
+        <header className="md:hidden flex items-center gap-3 border-b border-stone px-4 py-3 sticky top-0 z-20 bg-parchment">
           <button
             onClick={() => setMobileNavOpen(true)}
             aria-label="Buka menu folder"
-            className="text-xl leading-none px-1 glass-btn rounded"
+            className="text-xl leading-none px-1 text-ink"
           >
             ≡
           </button>
-          <span className="font-serif font-semibold truncate">
+          <span className="font-sans font-semibold truncate text-ink">
             {activeFolder ? activeFolder.name : "Soft Learning"}
           </span>
         </header>
@@ -81,6 +102,7 @@ export default function App() {
               onGenerated={handleGenerated}
               onSelectFolder={handleSelectFolder}
               onCreateSubfolder={handleCreateSubfolder}
+              onFoldersChanged={refreshData}
             />
           ) : (
             <div className="max-w-xl mx-auto py-16 px-6 text-center text-ink-soft">

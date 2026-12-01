@@ -163,7 +163,7 @@ export function Sidebar({
             aria-label="Tutup menu"
             className="md:hidden text-lg leading-none px-1 text-ink-soft"
           >
-            ✕
+            Tutup
           </button>
         </div>
 

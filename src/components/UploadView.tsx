@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { extractPdfText, extractPdfLines } from "@/lib/pdfExtract";
+import { extractPdfText, extractPdfLines, MAX_CHARS } from "@/lib/pdfExtract";
 import { generateMaterial } from "@/lib/api";
 import { parseVocabLines, parseVocabTxt, buildVocabQuiz } from "@/lib/vocabParse";
 import type { MaterialSet } from "@/types/material";
@@ -61,13 +61,20 @@ export function UploadView({ folderId, folderName, onGenerated, onCancel }: Uplo
 
   async function handleAiMode(file: File) {
     setStatus("reading");
-    const text = await extractPdfText(file);
+    const result = await extractPdfText(file);
     if (cancelledRef.current) return;
+
+    if (result.truncated) {
+      setError(
+        `Teks dipotong karena melebihi batas ${MAX_CHARS.toLocaleString()} karakter. Hanya ${result.text.length.toLocaleString()} karakter pertama yang digunakan.`
+      );
+      // Continue anyway, but user is warned
+    }
 
     setStatus("generating");
     const controller = new AbortController();
     abortControllerRef.current = controller;
-    const material = await generateMaterial(text, file.name, folderId, controller.signal);
+    const material = await generateMaterial(result.text, file.name, folderId, controller.signal);
 
     if (cancelledRef.current) return;
     onGenerated(material);

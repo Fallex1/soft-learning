@@ -10,7 +10,6 @@ function readJson<T>(key: string): T[] {
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as T[]) : [];
   } catch {
-    // Corrupt data shouldn't crash the app — start fresh instead.
     return [];
   }
 }
@@ -26,15 +25,53 @@ export function createFolder(name: string, parentId?: string): Folder {
     createdAt: new Date().toISOString(),
     ...(parentId ? { parentId } : {}),
   };
-  localStorage.setItem(FOLDERS_KEY, JSON.stringify([folder, ...loadFolders()]));
+  try {
+    localStorage.setItem(FOLDERS_KEY, JSON.stringify([folder, ...loadFolders()]));
+  } catch (e) {
+    throw e;
+  }
   return folder;
 }
 
-export function deleteFolder(id: string): Folder[] {
-  const next = loadFolders().filter((f) => f.id !== id);
-  localStorage.setItem(FOLDERS_KEY, JSON.stringify(next));
-  // Materials that belonged only to this folder are orphaned but kept;
-  // they simply won't show up under any folder anymore.
+/**
+ * Recursively finds all descendant folder IDs.
+ */
+function getDescendantIds(folders: Folder[], parentId: string): string[] {
+  const children = folders.filter((f) => f.parentId === parentId);
+  let ids = children.map((c) => c.id);
+  for (const child of children) {
+    ids = [...ids, ...getDescendantIds(folders, child.id)];
+  }
+  return ids;
+}
+
+export function deleteFolder(id: string): { folders: Folder[]; materials: MaterialSet[] } {
+  const folders = loadFolders();
+  const materials = loadMaterials();
+  
+  const idsToDelete = [id, ...getDescendantIds(folders, id)];
+  
+  const nextFolders = folders.filter((f) => !idsToDelete.includes(f.id));
+  const nextMaterials = materials.filter((m) => !idsToDelete.includes(m.folderId));
+  
+  try {
+    localStorage.setItem(FOLDERS_KEY, JSON.stringify(nextFolders));
+    localStorage.setItem(MATERIALS_KEY, JSON.stringify(nextMaterials));
+  } catch (e) {
+    throw e;
+  }
+  
+  return { folders: nextFolders, materials: nextMaterials };
+}
+
+export function renameFolder(id: string, newName: string): Folder[] {
+  const folders = loadFolders();
+  const next = folders.map((f) => f.id === id ? { ...f, name: newName } : f);
+  try {
+    localStorage.setItem(FOLDERS_KEY, JSON.stringify(next));
+  } catch (e) {
+    throw e;
+  }
   return next;
 }
 
@@ -44,6 +81,57 @@ export function loadMaterials(): MaterialSet[] {
 
 export function saveMaterial(material: MaterialSet): MaterialSet[] {
   const next = [material, ...loadMaterials()];
-  localStorage.setItem(MATERIALS_KEY, JSON.stringify(next));
+  try {
+    localStorage.setItem(MATERIALS_KEY, JSON.stringify(next));
+  } catch (e) {
+    throw e;
+  }
   return next;
+}
+
+export function deleteMaterial(id: string): MaterialSet[] {
+  const next = loadMaterials().filter((m) => m.id !== id);
+  try {
+    localStorage.setItem(MATERIALS_KEY, JSON.stringify(next));
+  } catch (e) {
+    throw e;
+  }
+  return next;
+}
+
+export function exportData(): string {
+  const data = {
+    folders: loadFolders(),
+    materials: loadMaterials(),
+    exportedAt: new Date().toISOString(),
+  };
+  return JSON.stringify(data, null, 2);
+}
+
+export function importData(jsonString: string): { folders: Folder[]; materials: MaterialSet[] } {
+  const parsed = JSON.parse(jsonString);
+  if (!parsed.folders || !parsed.materials) {
+    throw new Error("Format file backup tidak valid.");
+  }
+  
+  const existingFolders = loadFolders();
+  const existingMaterials = loadMaterials();
+  
+  const existingFolderIds = new Set(existingFolders.map(f => f.id));
+  const existingMaterialIds = new Set(existingMaterials.map(m => m.id));
+  
+  const newFolders = parsed.folders.filter((f: Folder) => !existingFolderIds.has(f.id));
+  const newMaterials = parsed.materials.filter((m: MaterialSet) => !existingMaterialIds.has(m.id));
+  
+  const finalFolders = [...existingFolders, ...newFolders];
+  const finalMaterials = [...existingMaterials, ...newMaterials];
+  
+  try {
+    localStorage.setItem(FOLDERS_KEY, JSON.stringify(finalFolders));
+    localStorage.setItem(MATERIALS_KEY, JSON.stringify(finalMaterials));
+  } catch (e) {
+    throw e;
+  }
+  
+  return { folders: finalFolders, materials: finalMaterials };
 }

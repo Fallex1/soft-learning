@@ -177,6 +177,17 @@ function getGeminiKeys(): string[] {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // Basic origin check for abuse protection
+  const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(",") || [];
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.length > 0) {
+    const isAllowed = allowedOrigins.some((allowed) => origin.includes(allowed));
+    if (!isAllowed) {
+      res.status(403).json({ error: "Request dari origin yang tidak diizinkan." });
+      return;
+    }
+  }
+
   if (req.method !== "POST") {
     res.status(405).json({ error: "Method not allowed" });
     return;

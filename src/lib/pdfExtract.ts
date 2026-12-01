@@ -7,6 +7,8 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
 const MAX_PAGES = 60;
 const MAX_CHARS = 60_000;
 
+export { MAX_CHARS, MAX_PAGES };
+
 export class PdfTooLargeError extends Error {}
 
 /** Groups a page's text items into visual lines using their Y position,
@@ -47,18 +49,30 @@ async function loadPdf(file: File) {
   return pdf;
 }
 
+export interface PdfExtractionResult {
+  text: string;
+  truncated: boolean;
+  originalLength: number;
+}
+
 /** Plain text, for feeding to the AI (summary/notes/free-form flashcards). */
-export async function extractPdfText(file: File): Promise<string> {
+export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
   const pdf = await loadPdf(file);
 
   let text = "";
+  let originalLength = 0;
+  let truncated = false;
+
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
     const lines = await getPageLines(page);
-    text += lines.join("\n") + "\n\n";
+    const pageText = lines.join("\n") + "\n\n";
+    originalLength += pageText.length;
+    text += pageText;
 
     if (text.length > MAX_CHARS) {
       text = text.slice(0, MAX_CHARS);
+      truncated = true;
       break;
     }
   }
@@ -69,7 +83,7 @@ export async function extractPdfText(file: File): Promise<string> {
       "Tidak ada teks yang bisa dibaca dari PDF ini. Kemungkinan file hasil scan gambar tanpa OCR."
     );
   }
-  return trimmed;
+  return { text: trimmed, truncated, originalLength };
 }
 
 /** Line-by-line text, for parsing structured tables (vocab list mode)
